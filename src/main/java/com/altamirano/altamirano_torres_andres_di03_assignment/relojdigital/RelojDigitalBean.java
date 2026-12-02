@@ -9,6 +9,7 @@ import java.io.Serializable;
 import javax.swing.Timer;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 
 /**
  *
@@ -17,15 +18,55 @@ import java.time.format.DateTimeFormatter;
 public class RelojDigitalBean extends JLabel implements Serializable {
 
     private boolean formatoHoras;
-
     private boolean alarmaActiva;
     private int minutoAlarma;
     private int horaAlarma;
     private String textoAlarma;
     private Timer temporizador;
+    private LocalDate ultimaAlarma;
 
     //Constructor vacio
     public RelojDigitalBean() {
+        actualizarHora();
+
+        temporizador = new Timer(1000, e -> {
+            actualizarHora();
+            comprobarAlarma();
+        });
+        temporizador.start();
+    }
+
+    //Metodo Actualizar Hora
+    public void actualizarHora() {
+
+        LocalTime ahora = LocalTime.now();
+
+        if (formatoHoras) {
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("hh:mm:ss a");
+            String horaActual = ahora.format(formato);
+            setText(horaActual);
+        } else {
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("HH:mm:ss");
+            String horaActual = ahora.format(formato);
+            setText(horaActual);
+        }
+
+    }
+
+    //Metodo Comprobar Alarma
+    private void comprobarAlarma() {
+        if (alarmaActiva) {
+
+            LocalTime ahora = LocalTime.now();
+            if (ahora.getHour() == horaAlarma
+                    && ahora.getMinute() == minutoAlarma
+                    && ahora.getSecond() == 0) {
+
+                ultimaAlarma = LocalDate.now();
+                System.out.println(textoAlarma);
+            }
+        }
+
     }
 
     //Getter - Setter
@@ -35,6 +76,7 @@ public class RelojDigitalBean extends JLabel implements Serializable {
 
     public void setFormatoHoras(boolean formatoHoras) {
         this.formatoHoras = formatoHoras;
+        actualizarHora();
     }
 
     public boolean isAlarmaActiva() {
