@@ -30,6 +30,7 @@ public class RelojDigitalBean extends JLabel implements Serializable {
 
     //Constructor vacio
     public RelojDigitalBean() {
+        setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 32));
         actualizarHora();
 
         temporizador = new Timer(1000, e -> {
@@ -61,15 +62,16 @@ public class RelojDigitalBean extends JLabel implements Serializable {
         if (alarmaActiva) {
 
             LocalTime ahora = LocalTime.now();
+            LocalDate hoy = LocalDate.now();
+
             if (ahora.getHour() == horaAlarma
                     && ahora.getMinute() == minutoAlarma
-                    && ahora.getSecond() == 0) {
+                    && !hoy.equals(ultimaAlarma)) {
 
-                ultimaAlarma = LocalDate.now();
+                ultimaAlarma = hoy;
                 lanzarAlarma();
             }
         }
-
     }
 
     //Metodo para enviar Alarma
@@ -121,6 +123,7 @@ public class RelojDigitalBean extends JLabel implements Serializable {
             throw new IllegalArgumentException("Los minutos deben estar entre 0 y 59");
         }
         this.minutoAlarma = minutos;
+        ultimaAlarma = null;
     }
 
     public int getHora() {
@@ -132,6 +135,7 @@ public class RelojDigitalBean extends JLabel implements Serializable {
             throw new IllegalArgumentException("La hora debe estar entre 0 y 23");
         }
         this.horaAlarma = hora;
+        ultimaAlarma = null;
     }
 
     public String getTexto() {
