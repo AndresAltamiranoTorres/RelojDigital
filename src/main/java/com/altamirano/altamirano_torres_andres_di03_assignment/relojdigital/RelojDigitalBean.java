@@ -10,6 +10,8 @@ import javax.swing.Timer;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -24,6 +26,7 @@ public class RelojDigitalBean extends JLabel implements Serializable {
     private String textoAlarma;
     private Timer temporizador;
     private LocalDate ultimaAlarma;
+    private List<AlarmaListener> listeners = new ArrayList<>();
 
     //Constructor vacio
     public RelojDigitalBean() {
@@ -63,10 +66,32 @@ public class RelojDigitalBean extends JLabel implements Serializable {
                     && ahora.getSecond() == 0) {
 
                 ultimaAlarma = LocalDate.now();
-                System.out.println(textoAlarma);
+                lanzarAlarma();
             }
         }
 
+    }
+
+    //Metodo para enviar Alarma
+    private void lanzarAlarma() {
+
+        AlarmaEvent evento = new AlarmaEvent(this, textoAlarma);
+
+        for (AlarmaListener listener : listeners) {
+            listener.alarmaActivada(evento);
+        }
+    }
+
+    //Metodo para escuchar Listener
+    public void addAlarmaListener(AlarmaListener listener) {
+        if (listener != null && !listeners.contains(listener)) {
+            listeners.add(listener);
+        }
+    }
+
+    //Metodo para dejar de escuchar Listener
+    public void removeAlarmaListener(AlarmaListener listener) {
+        listeners.remove(listener);
     }
 
     //Getter - Setter
@@ -92,6 +117,9 @@ public class RelojDigitalBean extends JLabel implements Serializable {
     }
 
     public void setMinutos(int minutos) {
+        if (minutos < 0 || minutos > 59) {
+            throw new IllegalArgumentException("Los minutos deben estar entre 0 y 59");
+        }
         this.minutoAlarma = minutos;
     }
 
@@ -100,6 +128,9 @@ public class RelojDigitalBean extends JLabel implements Serializable {
     }
 
     public void setHora(int hora) {
+        if (hora < 0 || hora > 23) {
+            throw new IllegalArgumentException("La hora debe estar entre 0 y 23");
+        }
         this.horaAlarma = hora;
     }
 
